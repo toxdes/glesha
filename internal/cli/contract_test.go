@@ -328,7 +328,7 @@ func TestCheckContinuesAfterProviderSetupFailure(t *testing.T) {
 		t.Fatal("failed checks succeeded")
 	}
 	text := out.String()
-	if !strings.Contains(text, `Provider "b2"`) || !strings.Contains(text, `Provider "aws"`) || !strings.Contains(text, "Summary: 0 passed, 2 failed.") {
+	if !strings.Contains(text, `Provider "b2"`) || !strings.Contains(text, `Provider "aws"`) || !strings.Contains(text, "Remotes checked: 0 passed, 2 failed.") {
 		t.Fatal(text)
 	}
 	if strings.Count(text, "SKIPPED") != 10 {

@@ -21,7 +21,7 @@ func TestEmptyInventoriesExplainNextStepWithoutPollutingJSON(t *testing.T) {
 				t.Fatal(err)
 			}
 			output := r.out.(*bytes.Buffer).String()
-			if !strings.Contains(output, "No sets found locally") || !strings.Contains(output, "glesha catalog sync") || strings.Contains(output, "TOTAL") {
+			if !strings.Contains(output, "No sets found locally") || !strings.Contains(r.errOut.(*bytes.Buffer).String(), "glesha catalog sync") || strings.Contains(output, "TOTAL") {
 				t.Fatalf("empty output is not useful: %s", output)
 			}
 			r.env.Format = "json"
@@ -100,7 +100,7 @@ func TestUnavailableCatalogDoesNotClaimZeroSnapshots(t *testing.T) {
 			}
 		}
 	}
-	if !found || !strings.Contains(output, "Totals include 0 of 1") || !strings.Contains(output, "catalog unlock SET") {
+	if !found || !strings.Contains(output, "Totals include 0 of 1") || !strings.Contains(r.errOut.(*bytes.Buffer).String(), "catalog unlock SET") {
 		t.Fatalf("missing catalog guidance: %s", output)
 	}
 }
@@ -204,7 +204,7 @@ func TestCatalogUnlockReadsCacheWithoutBucketRequests(t *testing.T) {
 	if err := catalogUnlock(reader, []string{id}); err != nil {
 		t.Fatal(err)
 	}
-	if output := reader.out.(*bytes.Buffer).String(); !strings.Contains(output, `Catalog open for "music"`) || !strings.Contains(output, "glesha history") {
+	if output := reader.out.(*bytes.Buffer).String(); !strings.Contains(output, `Catalog open for "music"`) || !strings.Contains(reader.errOut.(*bytes.Buffer).String(), "glesha history") {
 		t.Fatalf("missing unlock result: %s", output)
 	}
 	reader.env.Format = "json"

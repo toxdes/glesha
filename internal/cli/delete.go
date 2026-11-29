@@ -186,8 +186,10 @@ func (r *runtime) moveToTrash(targets []*deletionTarget, period time.Duration) e
 	}
 	if len(names) > 0 {
 		list := strings.Join(names, " ")
-		if err := r.result(fmt.Sprintf("Moved %s to trash; %s will be freed after %s.\n  Undo: glesha undelete %s\n  Delete now: glesha delete --now %s\nStorage is billed until then. The next glesha command that connects to a remote after that time deletes %s.",
-			plural(len(names), "set"), compactSize(freed), deletionTime(deadline), list, list, pronoun(len(names)))); err != nil {
+		if err := r.result(fmt.Sprintf("Moved %s to trash; %s will be freed after %s.", plural(len(names), "set"), compactSize(freed), deletionTime(deadline))); err != nil {
+			return err
+		}
+		if err := r.hint(fmt.Sprintf("Undo:       glesha undelete %s\nDelete now: glesha delete --now %s\nStorage is billed until then. The next glesha command that connects to a remote after that time deletes %s.", list, list, pronoun(len(names)))); err != nil {
 			return err
 		}
 	}
@@ -352,7 +354,7 @@ func (r *runtime) skipDeleting(set model.Set, summary *catalogSyncSummary) (bool
 	if !r.env.jsonOutput() {
 		return true, nil
 	}
-	return true, r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped, Reason: "deletion not finished"}, fmt.Sprintf("%s  SKIPPED  Deletion not finished", logger.ASCII(set.Name)))
+	return true, r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped, Reason: "deletion not finished"}, fmt.Sprintf("%s  SKIPPED  deletion not finished", logger.ASCII(set.Name)))
 }
 
 func deletionTime(t time.Time) string { return t.Local().Format("2006-01-02 15:04") }

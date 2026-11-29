@@ -279,7 +279,7 @@ func catalogDiscover(r *runtime) error {
 			if !r.env.jsonOutput() {
 				continue
 			}
-			if err := r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped}, fmt.Sprintf("%s  SKIPPED  Local-only set", logger.ASCII(set.Name))); err != nil {
+			if err := r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped}, fmt.Sprintf("%s  SKIPPED  local-only", logger.ASCII(set.Name))); err != nil {
 				return err
 			}
 			continue
@@ -320,7 +320,7 @@ func discoverSetCatalog(r *runtime, set model.Set, stores map[string]cloud.Store
 		if !r.env.jsonOutput() {
 			return nil
 		}
-		return r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped, Reason: err.Error()}, fmt.Sprintf("%s  SKIPPED  %s", set.ID, logger.ASCII(err.Error())))
+		return r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped, Reason: err.Error()}, fmt.Sprintf("%s  SKIPPED  %s", logger.ASCII(set.Name), logger.ASCII(err.Error())))
 	}
 	r.service.Stores = stores
 	release, err := r.lock()

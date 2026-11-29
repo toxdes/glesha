@@ -4,6 +4,7 @@
 
 - Permanent deletion shows the current set and remote in a transient progress line. Marker uploads appear at debug level.
 - Transfer progress names configured remotes and distinguishes test objects, files, and archives.
+- Command results name the snapshot, remotes, and fields they changed. Next-step hints go to stderr, so stdout carries only results.
 
 ## 0.5.3 - 2026-11-27
 

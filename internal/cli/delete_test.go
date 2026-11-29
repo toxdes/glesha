@@ -67,7 +67,7 @@ func TestTrashFreezesSetUntilUndelete(t *testing.T) {
 	if err := deleteSets(r, []string{"music"}); err != nil {
 		t.Fatal(err)
 	}
-	if out := r.out.(*bytes.Buffer).String(); !strings.Contains(out, "Moved 1 set to trash") || !strings.Contains(out, "Undo: glesha undelete music") {
+	if out := r.out.(*bytes.Buffer).String(); !strings.Contains(out, "Moved 1 set to trash") || strings.Contains(out, "Undo:") || !strings.Contains(r.errOut.(*bytes.Buffer).String(), "glesha undelete music") {
 		t.Fatalf("unexpected output:\n%s", out)
 	}
 	if len(bucket.keys("/tombstones/v1/")) != 1 || len(bucket.keys("glesha/archives/")) == 0 {

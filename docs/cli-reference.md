@@ -467,10 +467,10 @@ glesha prints one row for each set that it updated:
 
 | Result | Meaning |
 | --- | --- |
-| `Updated` | glesha downloaded, repaired, or unlocked the catalog, or its revision changed. |
-| `Updated (locked)` | glesha downloaded the catalog, and it needs the catalog passphrase to open. |
+| `UPDATED` | glesha downloaded, repaired, or unlocked the catalog, or its revision changed. |
+| `UPDATED (locked)` | glesha downloaded the catalog, and it needs the catalog passphrase to open. |
 
-A summary line follows, for example `Catalog sync complete. 1 updated; 1 locked.` If a set failed, the line starts with `Catalog sync incomplete.` If nothing changed, glesha prints `Everything is up to date.` and the number of catalogs that it checked.
+A summary line of counts follows, for example `Catalogs: 1 updated, 1 locked.` Hints such as `glesha catalog unlock SET` go to stderr.
 
 | Option | Description |
 | --- | --- |
@@ -665,7 +665,7 @@ Provider "b2" (b2)
   Cleanup    OK
   Result      PASS
 
-Summary: 1 passed, 0 failed.
+Remotes checked: 1 passed, 0 failed.
 ```
 
 | Option | Description |

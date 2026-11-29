@@ -29,7 +29,7 @@ func TestRepeatedCatalogSyncReportsUpToDate(t *testing.T) {
 			if err := catalogSync(reader, nil); err != nil {
 				t.Fatal(err)
 			}
-			if output := reader.out.(*bytes.Buffer).String(); !strings.Contains(output, "Updated") {
+			if output := reader.out.(*bytes.Buffer).String(); !strings.Contains(output, "UPDATED") {
 				t.Fatalf("initial download was not reported: %s", output)
 			}
 			bucket.mu.Lock()
@@ -48,9 +48,9 @@ func TestRepeatedCatalogSyncReportsUpToDate(t *testing.T) {
 			if !strings.Contains(progress.String(), "Checking remote catalogs") || strings.Contains(progress.String(), "Verifying") || strings.Contains(progress.String(), "Uploading") || strings.Contains(progress.String(), "Hashing") {
 				t.Fatalf("unexpected unchanged sync activity: %s", progress.String())
 			}
-			expected := "Everything is up to date. 1 catalog checked."
+			expected := "Catalogs: 1 up to date."
 			if encrypted {
-				expected = "Everything is up to date. 1 catalog checked; 1 locked.\n  Open a cached catalog: glesha catalog unlock SET"
+				expected = "Catalogs: 1 up to date, 1 locked."
 			}
 			if output := reader.out.(*bytes.Buffer).String(); strings.TrimSpace(output) != expected {
 				t.Fatalf("unexpected repeat output: %s", output)
@@ -103,7 +103,7 @@ func TestRepeatedCatalogSyncReportsUpToDate(t *testing.T) {
 			if err := catalogSync(reader, nil); err != nil {
 				t.Fatal(err)
 			}
-			if output := reader.out.(*bytes.Buffer).String(); !strings.Contains(output, "Updated") || strings.Contains(output, "Everything is up to date") {
+			if output := reader.out.(*bytes.Buffer).String(); !strings.Contains(output, "UPDATED") || strings.Contains(output, "up to date") {
 				t.Fatalf("cache repair reported no changes: %s", output)
 			}
 			if encrypted {
@@ -111,14 +111,14 @@ func TestRepeatedCatalogSyncReportsUpToDate(t *testing.T) {
 				if err := catalogSync(reader, []string{reader.service.Set.ID}); err != nil {
 					t.Fatal(err)
 				}
-				if output := reader.out.(*bytes.Buffer).String(); (!strings.Contains(output, "music") || !strings.Contains(output, "Updated")) || strings.Contains(output, "1 locked") {
+				if output := reader.out.(*bytes.Buffer).String(); (!strings.Contains(output, "music") || !strings.Contains(output, "UPDATED")) || strings.Contains(output, "1 locked") {
 					t.Fatalf("unlock outcome was not reported: %s", output)
 				}
 				reader.out.(*bytes.Buffer).Reset()
 				if err := catalogSync(reader, nil); err != nil {
 					t.Fatal(err)
 				}
-				if output := reader.out.(*bytes.Buffer).String(); strings.TrimSpace(output) != "Everything is up to date. 1 catalog checked." {
+				if output := reader.out.(*bytes.Buffer).String(); strings.TrimSpace(output) != "Catalogs: 1 up to date." {
 					t.Fatalf("unlocked catalog was not up to date: %s", output)
 				}
 			}

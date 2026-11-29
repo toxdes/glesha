@@ -96,7 +96,10 @@ func status(r *runtime, args []string) error {
 		fmt.Fprintf(r.out, "\nTotals include %d of %d sets; the others have no readable catalog.\n", len(rows)-sum.unavailable, len(rows))
 	}
 	if all && sum.locked > 0 {
-		fmt.Fprintf(r.out, "%d sets have a locked catalog.\n  Open a cached catalog: glesha catalog unlock SET\n  Fetch remote metadata: glesha catalog sync\n", sum.locked)
+		fmt.Fprintf(r.out, "%s locked.\n", plural(sum.locked, "catalog"))
+		if err := r.hint("Open a cached catalog: glesha catalog unlock SET\nFetch remote metadata: glesha catalog sync"); err != nil {
+			return err
+		}
 	}
 	if err := r.renderAttention(rows, len(args) == 1, color); err != nil {
 		return err

@@ -72,7 +72,7 @@ func catalogSync(r *runtime, args []string) error {
 			if !r.env.jsonOutput() {
 				continue
 			}
-			if err := r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped}, fmt.Sprintf("%s  SKIPPED  Local-only set", logger.ASCII(set.Name))); err != nil {
+			if err := r.emit("catalog_state", catalogSyncResult{Set: set.ID, State: backup.CatalogStateSkipped}, fmt.Sprintf("%s  SKIPPED  local-only", logger.ASCII(set.Name))); err != nil {
 				return err
 			}
 			continue
@@ -289,7 +289,7 @@ func cleanup(r *runtime, args []string) error {
 		}
 		return r.emit("cleanup_summary", cleanupSummary{DryRun: r.env.DryRun}, "No local archives are eligible for cleanup.")
 	}
-	if err := r.emit("cleanup_summary", cleanupSummary{Files: count, Bytes: total, DryRun: r.env.DryRun}, fmt.Sprintf("\n%d local archives; %s reclaimable.", count, compactSize(total))); err != nil {
+	if err := r.emit("cleanup_summary", cleanupSummary{Files: count, Bytes: total, DryRun: r.env.DryRun}, cleanupSummaryText(count, total, r.env.DryRun)); err != nil {
 		return err
 	}
 	if r.env.DryRun {
@@ -387,7 +387,7 @@ func removeCleanupFiles(r *runtime, plans []cleanupWork) (failures []error, err 
 			}
 		}
 	}
-	if err := r.result(fmt.Sprintf("Removed %d local archives; reclaimed %s.", removed, compactSize(reclaimed))); err != nil {
+	if err := r.result(fmt.Sprintf("Removed %s; reclaimed %s.", plural(removed, "local archive"), compactSize(reclaimed))); err != nil {
 		return nil, err
 	}
 	return failures, nil
@@ -418,4 +418,12 @@ func (r *runtime) setEvent(kind string, set model.Set, status model.Status, reas
 		State  model.Status `json:"state,omitempty"`
 		Reason string       `json:"reason,omitempty"`
 	}{set.ID, set.Name, status, reason}, strings.TrimSpace(fmt.Sprintf("%s  %s  %s", logger.Value(set.Name), label, logger.Value(reason))), level)
+}
+
+func cleanupSummaryText(count int, total int64, dryRun bool) string {
+	text := fmt.Sprintf("%s; %s reclaimable.", plural(count, "local archive"), compactSize(total))
+	if dryRun {
+		text += " Dry run; nothing removed."
+	}
+	return text
 }

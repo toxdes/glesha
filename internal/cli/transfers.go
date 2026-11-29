@@ -503,7 +503,7 @@ func check(r *runtime, args []string) error {
 	if err := r.emitAtLevel("check_summary", struct {
 		Passed int `json:"passed"`
 		Failed int `json:"failed"`
-	}{passed, failed}, fmt.Sprintf("Summary: %d passed, %d failed.", passed, failed), level); err != nil {
+	}{passed, failed}, fmt.Sprintf("Remotes checked: %d passed, %d failed.", passed, failed), level); err != nil {
 		return err
 	}
 	if failed > 0 {
@@ -621,7 +621,11 @@ func storageClass(r *runtime, args []string) error {
 	if err := r.publishState(); err != nil {
 		return err
 	}
-	return r.result(fmt.Sprintf("Storage class updated to %s for %q.", r.env.StorageClass, r.service.Set.Name))
+	subject := fmt.Sprintf("%q", r.service.Set.Name)
+	if r.env.Snapshot != "" {
+		subject = fmt.Sprintf("snapshot %s of %q", r.env.Snapshot, r.service.Set.Name)
+	}
+	return r.result(fmt.Sprintf("Set storage class of %s to %s on %s.", subject, r.env.StorageClass, r.remoteLabels(ids)))
 }
 func move(r *runtime, args []string) error {
 	if len(r.env.To) != 1 {
@@ -640,7 +644,8 @@ func move(r *runtime, args []string) error {
 	if err != nil {
 		return err
 	}
-	ids := append(append([]string{}, r.service.Set.To...), to...)
+	old := append([]string{}, r.service.Set.To...)
+	ids := append(append([]string{}, old...), to...)
 	if err = r.stores(ids); err != nil {
 		return err
 	}
@@ -661,5 +666,15 @@ func move(r *runtime, args []string) error {
 	if err := r.publishState(); err != nil {
 		return err
 	}
-	return r.result(fmt.Sprintf("Moved %q to %s. Copies on the old remotes were kept.", r.service.Set.Name, r.env.To[0]))
+	kept := make([]string, 0, len(old))
+	for _, id := range old {
+		if id != to[0] {
+			kept = append(kept, id)
+		}
+	}
+	text := fmt.Sprintf("Moved %q to %s.", r.service.Set.Name, r.remoteLabel(to[0]))
+	if len(kept) > 0 {
+		text += fmt.Sprintf(" Copies kept on %s.", r.remoteLabels(kept))
+	}
+	return r.result(text)
 }

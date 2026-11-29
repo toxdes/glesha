@@ -249,12 +249,12 @@ func removeLocalArchive(ctx context.Context, v *model.Snapshot, local os.FileInf
 	if !verified {
 		hash, size, err := archive.Hash(logger.WithProgress(ctx, nil), v.File)
 		if err != nil || hash != v.Hash || size != v.Size {
-			logger.Warn("Archive retained: local file changed or unavailable.")
+			logger.Warn(fmt.Sprintf("Archive retained: %s changed or unavailable.", logger.ASCII(v.File)))
 			return nil
 		}
 	}
 	if err := fsutil.RemoveUnchanged(v.File, local); err != nil {
-		logger.Warn(fmt.Sprintf("Archive retained: %v", err))
+		logger.Warn(fmt.Sprintf("Archive retained: %s: %v", logger.ASCII(v.File), err))
 	}
 	return nil
 }
