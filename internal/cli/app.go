@@ -580,16 +580,16 @@ func (r *runtime) stores(ids []string) error {
 			return err
 		}
 		var p config.Provider
-		found := false
+		var profile string
 		for _, name := range r.configuredRemotes() {
 			candidate := r.config.RemotesByName()[name]
 			identity := model.Remote{Kind: candidate.Kind, Bucket: candidate.Bucket, Endpoint: candidate.Endpoint, Region: candidate.Region}
 			if identity.Identity() == remote.ID {
-				p, found = candidate, true
+				p, profile = candidate, name
 				break
 			}
 		}
-		if !found {
+		if profile == "" {
 			hint := "configure that location before syncing"
 			provider, err := cloud.Lookup(remote.Kind)
 			if err == nil {
@@ -601,7 +601,7 @@ func (r *runtime) stores(ids []string) error {
 			}
 			return fmt.Errorf("cli: catalog requires access to %s bucket %q; %s", remote.Kind, remote.Bucket, hint)
 		}
-		store, err := s3store.New(r.ctx, cloud.Remote{Kind: p.Kind, Bucket: p.Bucket, Region: p.Region, Endpoint: p.Endpoint}, r.budget.TransferWorkers, r.limit)
+		store, err := s3store.New(r.ctx, cloud.Remote{Name: profile, Kind: p.Kind, Bucket: p.Bucket, Region: p.Region, Endpoint: p.Endpoint}, r.budget.TransferWorkers, r.limit)
 		if err != nil {
 			return err
 		}

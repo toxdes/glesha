@@ -203,6 +203,7 @@ func (s *Service) verifyUploads(ctx context.Context, v *model.Snapshot, location
 }
 
 func (s *Service) uploadSnapshot(ctx context.Context, c repository.Cataloger, v *model.Snapshot, locations []model.Location) error {
+	ctx = cloud.WithTransferLabel(ctx, "archive")
 	var wg sync.WaitGroup
 	destinations := strings.Split(v.Destinations, ",")
 	failures := make([]error, len(destinations))

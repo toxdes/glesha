@@ -418,7 +418,7 @@ func upload(r *runtime, args []string) error {
 	if err != nil {
 		return err
 	}
-	if err = r.service.Upload(cloud.WithTransferLabel(r.ctx, "file"), to, key, file, class, r.env.Force); err != nil {
+	if err = r.service.Upload(r.ctx, to, key, file, class, r.env.Force); err != nil {
 		return err
 	}
 	return r.completed(file, key, fmt.Sprintf("Uploaded %q to %s as %q.", file, strings.Join(r.env.To, ", "), key))

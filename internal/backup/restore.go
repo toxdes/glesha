@@ -203,7 +203,7 @@ func (s *Service) downloadArchive(ctx context.Context, v model.Snapshot, locatio
 				r.Close()
 				return err
 			}
-			progress := logger.StartWorkerProgress(ctx, "Downloading for restore", v.Size, 1)
+			progress := logger.StartWorkerProgress(ctx, "Downloading archive from "+s.remoteName(ctx, provider), v.Size, 1)
 			_, err = copyContext(ctx, out, progress.Reader(r))
 			progress.Finish()
 			r.Close()

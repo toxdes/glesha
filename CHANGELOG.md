@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Permanent deletion shows the current set and remote in a transient progress line. Marker uploads appear at debug level.
+- Transfer progress names configured remotes and distinguishes test objects, files, and archives.
+
 ## 0.5.3 - 2026-11-27
 
 - `feat(backup):` `delete` moves backup sets to the trash for 24 hours by default. `undelete` recovers them before the trash period expires. `delete --now` purges all stored versions after confirmation.

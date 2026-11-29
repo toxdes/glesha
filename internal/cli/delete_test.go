@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"glesha/internal/backup"
+	"glesha/internal/logger"
 )
 
 // backedUpSet creates the set music on the fake bucket and backs it up once.
@@ -104,8 +105,16 @@ func TestDeleteNowRemovesEveryObject(t *testing.T) {
 		t.Fatal("dry run listed nothing")
 	}
 	use(r, "delete", &AppCmdEnv{Now: true, AssumeYes: true})
+	var activity bytes.Buffer
+	renderer := logger.NewProgressRenderer(&activity, false)
+	defer renderer.Close()
+	r.ctx = logger.WithProgress(r.ctx, renderer)
 	if err := deleteSets(r, []string{"music"}); err != nil {
 		t.Fatal(err)
+	}
+	renderer.Close()
+	if text := activity.String(); !strings.Contains(text, "Deleting music from aws") || strings.Contains(text, "\n") || strings.Contains(text, "upload") || !strings.HasSuffix(text, "\r") {
+		t.Fatalf("expected transient deletion progress without marker uploads, got %q", text)
 	}
 	if out := r.out.(*bytes.Buffer).String(); !strings.Contains(out, "Deleted 1 set; freed") {
 		t.Fatalf("unexpected output:\n%s", out)

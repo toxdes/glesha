@@ -12,7 +12,7 @@ func WithTransferLabel(ctx context.Context, label string) context.Context {
 func TransferLabel(ctx context.Context) string {
 	label, _ := ctx.Value(transferLabelKey{}).(string)
 	if label == "" {
-		return "archive"
+		return "file"
 	}
 	return label
 }

@@ -50,7 +50,7 @@ type Store interface {
 
 // Remote identifies one bucket of a provider.
 type Remote struct {
-	Kind, Bucket, Region, Endpoint string
+	Name, Kind, Bucket, Region, Endpoint string
 }
 
 // Stores report a missing object with ErrNotFound and a lost conditional write

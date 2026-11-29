@@ -242,7 +242,10 @@ func (r *runtime) deletePermanently(targets []*deletionTarget) error {
 // interrupted deletion, then deletes the set from every open remote.
 func purgeTarget(r *runtime, s *backup.Service, required []string, immediately bool) (backup.Deletion, error) {
 	if s.Set.Trash == nil {
-		if _, err := s.Trash(r.ctx, 0); err != nil {
+		progress := logger.StartProgress(r.ctx, "Preparing to delete "+s.Set.Name, -1)
+		_, err := s.Trash(r.ctx, 0)
+		progress.Stop()
+		if err != nil {
 			return backup.Deletion{}, err
 		}
 	}

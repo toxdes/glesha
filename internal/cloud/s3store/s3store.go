@@ -28,6 +28,7 @@ import (
 
 type s3Store struct {
 	client   *s3.Client
+	name     string
 	bucket   string
 	workers  int
 	provider cloud.Provider
@@ -80,7 +81,11 @@ func New(ctx context.Context, p cloud.Remote, workers int, limit chan struct{}) 
 			o.UsePathStyle = true
 		}
 	})
-	return &s3Store{client: client, bucket: p.Bucket, workers: workers, provider: provider, limit: limit}, nil
+	name := p.Name
+	if name == "" {
+		name = p.Bucket
+	}
+	return &s3Store{client: client, name: name, bucket: p.Bucket, workers: workers, provider: provider, limit: limit}, nil
 }
 
 func (s *s3Store) Provider() cloud.Provider { return s.provider }
@@ -190,7 +195,7 @@ func (s *s3Store) put(ctx context.Context, key, file, class string, createOnly b
 		_, parts := multipartPlan(info.Size(), false)
 		workers = s.multipartWorkers(parts)
 	}
-	progress := logger.StartWorkerProgress(ctx, "Uploading "+cloud.TransferLabel(ctx)+" to "+string(s.provider.Kind), info.Size(), workers)
+	progress := logger.StartWorkerProgress(ctx, "Uploading "+cloud.TransferLabel(ctx)+" to "+s.name, info.Size(), workers)
 	defer progress.Finish()
 	var result cloud.Object
 	if info.Size() < 5<<20 {
@@ -234,7 +239,7 @@ func (s *s3Store) put(ctx context.Context, key, file, class string, createOnly b
 	if e != nil {
 		return cloud.Object{}, e
 	}
-	afterHash, afterSize, e := cloud.HashFile(logger.WithProgressLabel(ctx, "Checking "+cloud.TransferLabel(ctx)+" after upload"), file)
+	afterHash, afterSize, e := cloud.HashFile(logger.WithProgressLabel(ctx, "Checking local "+cloud.TransferLabel(ctx)+" after upload"), file)
 	if e != nil {
 		return result, e
 	}

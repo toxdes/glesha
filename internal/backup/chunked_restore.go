@@ -89,7 +89,8 @@ func (r *chunkStream) open() error {
 				continue
 			}
 			r.remote = remote
-			r.progress = logger.StartWorkerProgress(r.ctx, fmt.Sprintf("Downloading chunk %d/%d", r.index+1, len(r.snapshot.Chunks)), c.Size, 1)
+			label := fmt.Sprintf("Downloading chunk %d/%d from %s", r.index+1, len(r.snapshot.Chunks), r.service.remoteName(r.ctx, provider))
+			r.progress = logger.StartWorkerProgress(r.ctx, label, c.Size, 1)
 			r.encrypted = &chunkCounter{reader: r.progress.Reader(remote), hash: sha256.New(), max: c.Size}
 			r.plain, err = archive.Plain(r.ctx, r.encrypted, r.password)
 			if err == nil {
