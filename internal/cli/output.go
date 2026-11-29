@@ -227,6 +227,18 @@ func (r *runtime) activity(text string) error {
 	return logger.WriteHumanText(r.ctx, out, text, term.IsTerminal(int(os.Stderr.Fd())), logger.INFO)
 }
 
+// hint writes a suggested next command to stderr.
+func (r *runtime) hint(text string) error {
+	if r.env.jsonOutput() {
+		return nil
+	}
+	out := r.errOut
+	if out == nil {
+		out = os.Stderr
+	}
+	return logger.WriteHumanText(r.ctx, out, text, term.IsTerminal(int(os.Stderr.Fd())), logger.INFO)
+}
+
 func (r *runtime) startActivity(label string) (*logger.Progress, error) {
 	if r.env.Progress == "off" || !logger.ProgressEnabled() {
 		return nil, nil
@@ -264,5 +276,16 @@ func (r *runtime) remoteLabel(id string) string {
 }
 
 func (r *runtime) emptyInventory() error {
-	return r.result("No sets found locally.\n  Find existing sets: glesha catalog sync\n  Create a set:       glesha create SET PATH... --to REMOTE")
+	if err := r.result("No sets found locally."); err != nil {
+		return err
+	}
+	return r.hint("Find existing sets: glesha catalog sync\nCreate a set:       glesha create SET PATH... --to REMOTE")
+}
+
+func (r *runtime) remoteLabels(ids []string) string {
+	labels := make([]string, len(ids))
+	for i, id := range ids {
+		labels[i] = r.remoteLabel(id)
+	}
+	return strings.Join(labels, ", ")
 }

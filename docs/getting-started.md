@@ -214,7 +214,7 @@ Provider "b2" (b2)
   Cleanup    OK
   Result      PASS
 
-Summary: 1 passed, 0 failed.
+Remotes checked: 1 passed, 0 failed.
 ```
 
 A `FAILED` line includes the error. Correct the credentials or the bucket permissions before you continue.

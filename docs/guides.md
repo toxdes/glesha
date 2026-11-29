@@ -332,8 +332,8 @@ You need the bucket configuration, the catalog passphrase, and the archive passp
 
 	```text
 	SET                                   RESULT
-	87156a05-ea28-45fe-81df-bb74a4a50f3a  Updated (locked)
-	Catalog sync complete. 1 updated; 1 locked.
+	87156a05-ea28-45fe-81df-bb74a4a50f3a  UPDATED (locked)
+	Catalogs: 1 updated, 1 locked.
 	```
 
 3. Unlock the catalog:

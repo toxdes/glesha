@@ -15,13 +15,16 @@ import (
 
 // remoteError names the remote whose operation failed, by its configured name.
 func (s *Service) remoteError(ctx context.Context, id string, err error) error {
-	name := id
+	return fmt.Errorf("remote %q: %w", s.remoteName(ctx, id), err)
+}
+
+func (s *Service) remoteName(ctx context.Context, id string) string {
 	if s.Registry != nil {
-		if remote, lookupErr := s.Registry.Remote(context.WithoutCancel(ctx), id); lookupErr == nil && remote.Name != "" {
-			name = remote.Name
+		if remote, err := s.Registry.Remote(context.WithoutCancel(ctx), id); err == nil && remote.Name != "" {
+			return remote.Name
 		}
 	}
-	return fmt.Errorf("remote %q: %w", name, err)
+	return id
 }
 
 // Download copies key from the first remote in from that serves it.
@@ -49,7 +52,7 @@ func (s *Service) Download(ctx context.Context, from []string, key, version, out
 			r.Close()
 			return h, err
 		}
-		progress := logger.StartWorkerProgress(ctx, "Downloading", h.Size, 1)
+		progress := logger.StartWorkerProgress(ctx, "Downloading file from "+s.remoteName(ctx, id), h.Size, 1)
 		_, err = copyContext(ctx, temp, progress.Reader(r))
 		progress.Finish()
 		r.Close()

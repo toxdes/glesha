@@ -102,7 +102,7 @@ func (r *runtime) emitCatalogResult(state backup.CatalogState, updated, locked b
 			return err
 		}
 	}
-	text := fmt.Sprintf("%-36s  Updated", logger.Value(name))
+	text := fmt.Sprintf("%-36s  UPDATED", logger.Value(name))
 	if locked {
 		text += " (locked)"
 	}
@@ -113,47 +113,16 @@ func (r *runtime) emitCatalogSummary(summary catalogSyncSummary) error {
 	r.finishCatalogCheck()
 	summary.RegistryCopiesUpdated = r.catalogSync.replicasUpdated
 	var counts []string
-	if summary.Updated > 0 {
-		counts = append(counts, fmt.Sprintf("%d updated", summary.Updated))
-	}
-	if summary.UpToDate > 0 {
-		counts = append(counts, fmt.Sprintf("%d up to date", summary.UpToDate))
-	}
-	if summary.Locked > 0 {
-		counts = append(counts, fmt.Sprintf("%d locked", summary.Locked))
-	}
-	if summary.Failed > 0 {
-		counts = append(counts, fmt.Sprintf("%d failed", summary.Failed))
-	}
-	text := "Catalog sync complete."
-	level := logger.INFO
-	if summary.Failed > 0 {
-		text = "Catalog sync incomplete."
-		level = logger.ERROR
-	}
-	if len(counts) > 0 {
-		text += " " + strings.Join(counts, "; ") + "."
-	}
-	if summary.Updated == 0 && summary.Failed == 0 && summary.RegistryCopiesUpdated == 0 {
-		switch {
-		case summary.Checked > 0:
-			noun := "catalogs"
-			if summary.Checked == 1 {
-				noun = "catalog"
-			}
-			text = fmt.Sprintf("Everything is up to date. %d %s checked", summary.Checked, noun)
-			if summary.Locked > 0 {
-				text += fmt.Sprintf("; %d locked", summary.Locked)
-			}
-			text += "."
-		case summary.Skipped > 0:
-			text = "No catalogs checked."
-		default:
-			text = "No catalogs found in the selected buckets."
+	add := func(n int, label string) {
+		if n > 0 {
+			counts = append(counts, fmt.Sprintf("%d %s", n, label))
 		}
 	}
+	add(summary.Updated, "updated")
+	add(summary.UpToDate, "up to date")
+	add(summary.Locked, "locked")
+	add(summary.Failed, "failed")
 	if summary.Skipped > 0 {
-		text += fmt.Sprintf(" %d skipped", summary.Skipped)
 		var reasons []string
 		if summary.localOnly > 0 {
 			reasons = append(reasons, fmt.Sprintf("%d local-only", summary.localOnly))
@@ -164,16 +133,25 @@ func (r *runtime) emitCatalogSummary(summary catalogSyncSummary) error {
 		if summary.deleting > 0 {
 			reasons = append(reasons, fmt.Sprintf("%d being deleted", summary.deleting))
 		}
+		skipped := fmt.Sprintf("%d skipped", summary.Skipped)
 		if len(reasons) > 0 {
-			text += " (" + strings.Join(reasons, ", ") + ")"
+			skipped += " (" + strings.Join(reasons, ", ") + ")"
 		}
-		text += "."
+		counts = append(counts, skipped)
 	}
-	if summary.RegistryCopiesUpdated > 0 {
-		text += fmt.Sprintf(" %d registry copies updated.", summary.RegistryCopiesUpdated)
+	add(summary.RegistryCopiesUpdated, "registry copies updated")
+	level := logger.INFO
+	if summary.Failed > 0 {
+		level = logger.ERROR
+	}
+	text := "No catalogs found in the selected buckets."
+	if len(counts) > 0 {
+		text = "Catalogs: " + strings.Join(counts, ", ") + "."
 	}
 	if summary.Locked > 0 {
-		text += "\n  Open a cached catalog: glesha catalog unlock SET"
+		if err := r.hint("Open a cached catalog: glesha catalog unlock SET"); err != nil {
+			return err
+		}
 	}
 	return r.emitAtLevel("catalog_sync_summary", summary, text, level)
 }

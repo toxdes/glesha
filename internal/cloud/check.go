@@ -62,6 +62,7 @@ func Check(ctx context.Context, store Store, key, file string) error {
 }
 
 func CheckAccess(ctx context.Context, store Store, key, file string) (report CheckReport, err error) {
+	ctx = WithTransferLabel(ctx, "test object")
 	report = NewCheckReport()
 	expected, size, err := HashFile(ctx, file)
 	if err != nil {

@@ -53,9 +53,11 @@ func catalogUnlock(r *runtime, args []string) error {
 }
 
 func (r *runtime) catalogOpened(alreadyOpen bool) error {
-	text := fmt.Sprintf("Catalog open for %q.\n  Next: glesha history %s", r.service.Set.Name, r.service.Set.ID)
+	text := fmt.Sprintf("Catalog open for %q.", r.service.Set.Name)
 	if alreadyOpen {
 		text = fmt.Sprintf("Catalog already open for %q.", r.service.Set.Name)
+	} else if err := r.hint("Next: glesha history " + r.service.Set.ID); err != nil {
+		return err
 	}
 	return r.emit("catalog_unlocked", struct {
 		Set         string `json:"set"`

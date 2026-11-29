@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -17,6 +18,7 @@ import (
 	"glesha/internal/cloud"
 	"glesha/internal/database/model"
 	"glesha/internal/fsutil"
+	"glesha/internal/logger"
 )
 
 var (
@@ -82,9 +84,9 @@ func (s *Service) Trash(ctx context.Context, period time.Duration) (model.Trash,
 	var deadline time.Time
 	var failures []error
 	for _, id := range sortedStores(s.Stores) {
-		stored, err := s.publishTrash(ctx, s.Stores[id], marker)
+		stored, err := s.publishTrash(ctx, id, marker)
 		if err != nil {
-			failures = append(failures, fmt.Errorf("backup: trash marker on %s: %w", id, err))
+			failures = append(failures, s.remoteError(ctx, id, fmt.Errorf("trash marker: %w", err)))
 			continue
 		}
 		if deadline.IsZero() || stored.Deadline.Before(deadline) {
@@ -104,11 +106,12 @@ func (s *Service) Trash(ctx context.Context, period time.Duration) (model.Trash,
 
 // publishTrash writes the marker unless the remote already has one, and
 // returns the marker the remote holds.
-func (s *Service) publishTrash(ctx context.Context, store cloud.Store, marker model.TrashMarker) (model.Trash, error) {
+func (s *Service) publishTrash(ctx context.Context, id string, marker model.TrashMarker) (model.Trash, error) {
+	store := s.Stores[id]
 	if existing, found, err := readTrash(ctx, store, s.trashKey()); err != nil || found {
 		return existing, err
 	}
-	if _, err := s.putJSON(ctx, store, s.trashKey(), marker); err != nil && !errors.Is(err, cloud.ErrObjectExists) {
+	if err := s.putMarker(ctx, id, s.trashKey(), marker); err != nil && !errors.Is(err, cloud.ErrObjectExists) {
 		return model.Trash{}, err
 	}
 	existing, _, err := readTrash(ctx, store, s.trashKey())
@@ -140,21 +143,27 @@ func readTrash(ctx context.Context, store cloud.Store, key string) (model.Trash,
 	return model.Trash{Deadline: stored.Add(time.Duration(marker.Period) * time.Second), Imported: marker.Imported}, true, nil
 }
 
-func (s *Service) putJSON(ctx context.Context, store cloud.Store, key string, v any) (cloud.Object, error) {
+func (s *Service) putMarker(ctx context.Context, id, key string, v any) error {
 	b, err := json.Marshal(v)
 	if err != nil {
-		return cloud.Object{}, err
+		return err
 	}
 	file, err := fsutil.Temp(s.Directory)
 	if err != nil {
-		return cloud.Object{}, err
+		return err
 	}
 	defer os.Remove(file.Name())
 	_, writeErr := file.Write(b)
 	if err = errors.Join(writeErr, file.Close()); err != nil {
-		return cloud.Object{}, err
+		return err
 	}
-	return cloud.Create(ctx, store, key, file.Name(), "STANDARD")
+	name := path.Base(key)
+	transfer := cloud.WithTransferLabel(logger.WithProgress(ctx, nil), name)
+	if _, err := cloud.Create(transfer, s.Stores[id], key, file.Name(), "STANDARD"); err != nil {
+		return err
+	}
+	logger.Debug(fmt.Sprintf("delete: %s: %s: wrote %s", s.Set.Name, s.remoteName(ctx, id), name))
+	return nil
 }
 
 // Undelete takes the set out of the trash before its deadline.
@@ -224,7 +233,7 @@ func (s *Service) Purge(ctx context.Context, remotes []string, immediately bool)
 			continue
 		}
 		if err := s.purgeRemote(ctx, id, store, peers, &result); err != nil {
-			failures = append(failures, fmt.Errorf("backup: delete from %s: %w", id, err))
+			failures = append(failures, s.remoteError(ctx, id, err))
 			continue
 		}
 		clean++
@@ -248,13 +257,15 @@ func (s *Service) confirmDue(ctx context.Context) error {
 			return err
 		}
 	}
-	store := s.Stores[s.Set.CatalogTo]
+	id := s.Set.CatalogTo
+	store := s.Stores[id]
 	if store == nil {
 		ids := sortedStores(s.Stores)
 		if (s.Set.CatalogTo != "" && s.Set.CatalogTo != "local") || len(ids) == 0 {
 			return ErrNotDue
 		}
-		store = s.Stores[ids[0]]
+		id = ids[0]
+		store = s.Stores[id]
 	}
 	trash, found, err := readTrash(ctx, store, s.trashKey())
 	if err != nil {
@@ -264,7 +275,7 @@ func (s *Service) confirmDue(ctx context.Context) error {
 		s.Set.Trash = nil
 		return errors.Join(ErrNotInTrash, s.Registry.Save(ctx, s.Set))
 	}
-	clock, err := s.bucketNow(ctx, store)
+	clock, err := s.bucketNow(ctx, id)
 	if err != nil {
 		return err
 	}
@@ -276,11 +287,12 @@ func (s *Service) confirmDue(ctx context.Context) error {
 }
 
 // bucketNow returns the time store records for a new object.
-func (s *Service) bucketNow(ctx context.Context, store cloud.Store) (time.Time, error) {
+func (s *Service) bucketNow(ctx context.Context, id string) (time.Time, error) {
 	key := s.trashPrefix() + "clock.json"
-	if _, err := s.putJSON(ctx, store, key, struct{}{}); err != nil && !errors.Is(err, cloud.ErrObjectExists) {
+	if err := s.putMarker(ctx, id, key, struct{}{}); err != nil && !errors.Is(err, cloud.ErrObjectExists) {
 		return time.Time{}, err
 	}
+	store := s.Stores[id]
 	h, err := store.Head(ctx, key, "")
 	_, cleanErr := cloud.DeleteAll(ctx, store, key, nil)
 	if err = errors.Join(err, cleanErr); err != nil {
@@ -295,14 +307,16 @@ func (s *Service) bucketNow(ctx context.Context, store cloud.Store) (time.Time, 
 // purgeRemote writes the deleted marker first, so no device can undo or
 // forget a deletion that has removed data, then deletes the set's objects.
 func (s *Service) purgeRemote(ctx context.Context, id string, store cloud.Store, peers peerUses, result *Deletion) error {
+	progress := logger.StartProgress(ctx, fmt.Sprintf("Deleting %s from %s", s.Set.Name, s.remoteName(ctx, id)), -1)
+	defer progress.Stop()
 	marker := model.DeletedMarker{Version: model.TrashVersion, Set: s.Set.ID}
-	if _, err := s.putJSON(ctx, store, s.deletedKey(), marker); err != nil && !errors.Is(err, cloud.ErrObjectExists) {
-		return err
+	if err := s.putMarker(ctx, id, s.deletedKey(), marker); err != nil && !errors.Is(err, cloud.ErrObjectExists) {
+		return fmt.Errorf("write deleted.json: %w", err)
 	}
 	for _, prefix := range s.setPrefixes(ctx) {
 		freed, err := cloud.DeleteAll(ctx, store, prefix, peers.keeper(id, &result.Kept))
 		if err != nil {
-			return err
+			return fmt.Errorf("delete stored versions: %w", err)
 		}
 		result.Freed.Add(freed)
 	}

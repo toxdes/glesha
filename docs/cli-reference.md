@@ -467,10 +467,10 @@ glesha prints one row for each set that it updated:
 
 | Result | Meaning |
 | --- | --- |
-| `Updated` | glesha downloaded, repaired, or unlocked the catalog, or its revision changed. |
-| `Updated (locked)` | glesha downloaded the catalog, and it needs the catalog passphrase to open. |
+| `UPDATED` | glesha downloaded, repaired, or unlocked the catalog, or its revision changed. |
+| `UPDATED (locked)` | glesha downloaded the catalog, and it needs the catalog passphrase to open. |
 
-A summary line follows, for example `Catalog sync complete. 1 updated; 1 locked.` If a set failed, the line starts with `Catalog sync incomplete.` If nothing changed, glesha prints `Everything is up to date.` and the number of catalogs that it checked.
+A summary line of counts follows, for example `Catalogs: 1 updated, 1 locked.` Hints such as `glesha catalog unlock SET` go to stderr.
 
 | Option | Description |
 | --- | --- |
@@ -562,6 +562,8 @@ Moves each `SET` to the trash. glesha lists each set with its size and remotes, 
 When the trash period ends, the first glesha command that can reach the set's catalog remote deletes the set and prints the space freed on stderr. Storage is billed until then. The period is `[backup] trash_period` in the [configuration](configuration.md#backup), 24 hours by default, and is saved with the set when it moves to the trash. The period is measured by the bucket's clock, so a wrong clock on this computer cannot shorten it.
 
 With `--now`, or when `trash_period` is `0`, glesha deletes each `SET` permanently. You type each set name to confirm, one prompt for each set, in the order given. glesha deletes every stored version of the set's archives, catalog, and registry records from every configured remote, then its local state. It keeps a small marker in each bucket that stops other computers from publishing the set again.
+
+During permanent deletion, progress shows the current set and remote on standard error. On a terminal, glesha clears the progress line as each remote finishes. The result reports the total space freed. Use `--log-level debug` to see marker writes.
 
 Archives that were added with `import` are deleted too. glesha keeps an archive, and names it on stderr, if another set on this computer uses it, if another set's catalog is not on this computer, or if the object is in a bucket without versions and has changed since the import. The catalog of each `SET` must be open on this computer, because only the catalog lists imported archives.
 
@@ -663,7 +665,7 @@ Provider "b2" (b2)
   Cleanup    OK
   Result      PASS
 
-Summary: 1 passed, 0 failed.
+Remotes checked: 1 passed, 0 failed.
 ```
 
 | Option | Description |
@@ -841,6 +843,8 @@ With `--progress auto` and a terminal, glesha prints `[+]` before each step and 
 ```
 
 When standard error is not a terminal, or `TERM=dumb`, glesha prints one line per step without a bar. `--progress plain` selects this form on a terminal. `--progress off` and log levels `warn`, `error`, and `silent` turn progress off.
+
+Upload progress names the file type and configured destination. The check after upload reads the local file to detect changes during transfer. `check` labels its temporary upload as a test object. `download` and `restore` name the source remote.
 
 <h3 id="structured-output">Structured output</h3>
 

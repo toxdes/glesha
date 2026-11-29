@@ -403,3 +403,17 @@ func clearOperation(ctx context.Context, c repository.Cataloger) error {
 	}
 	return nil
 }
+
+// PendingOperation returns the kind of pending work and, for a run, its snapshot.
+func (s *Service) PendingOperation(ctx context.Context) (kind, snapshot string, err error) {
+	c, err := repository.NewCatalogRepository(ctx, s.pending())
+	if err != nil {
+		return "", "", err
+	}
+	defer c.Close()
+	if kind, err = c.GetMeta(ctx, "operation"); err != nil || kind != "run" {
+		return kind, "", err
+	}
+	snapshot, err = c.GetMeta(ctx, "pending_snapshot")
+	return kind, snapshot, err
+}

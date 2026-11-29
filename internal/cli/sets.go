@@ -2,9 +2,11 @@ package cli
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 
 	"glesha/internal/archive"
@@ -156,7 +158,15 @@ func configure(r *runtime, args []string) error {
 	if err = r.publishState(); err != nil {
 		return err
 	}
-	return r.emit("set", s.Set, "Configuration saved.")
+	fields, err := changedFields(previous, s.Set)
+	if err != nil {
+		return err
+	}
+	text := fmt.Sprintf("No configuration changes for %q.", s.Set.Name)
+	if len(fields) > 0 {
+		text = fmt.Sprintf("Updated %s of %q.", strings.Join(fields, ", "), s.Set.Name)
+	}
+	return r.emit("set", s.Set, text)
 }
 
 func configureSpool(r *runtime, s *backup.Service) error {
@@ -449,9 +459,13 @@ func retry(r *runtime, args []string) error {
 			if err := r.replicateDirectory(); err != nil {
 				return err
 			}
-			return r.result(fmt.Sprintf("Registry copies repaired for %q.", s.Set.Name))
+			return r.result(fmt.Sprintf("Repaired registry copies of %q on %s.", s.Set.Name, r.remoteLabels(s.Set.To)))
 		}
 		return fmt.Errorf("cli: no pending operation")
+	}
+	work, err := r.pendingWork()
+	if err != nil {
+		return err
 	}
 	if r.env.KeepArchive {
 		if err = s.RetainPendingArchive(r.ctx); err != nil {
@@ -483,7 +497,7 @@ func retry(r *runtime, args []string) error {
 	if err := r.publishState(); err != nil {
 		return err
 	}
-	return r.result(fmt.Sprintf("Pending work completed for %q.", s.Set.Name))
+	return r.result(fmt.Sprintf("Completed %s for %q on %s.", work, s.Set.Name, r.remoteLabels(ids)))
 }
 
 func history(r *runtime, args []string) error {
@@ -674,10 +688,14 @@ func catalog(r *runtime, args []string) error {
 	}
 	defer unlock()
 	if operation == "abandon" {
+		work, err := r.pendingWork()
+		if err != nil {
+			return err
+		}
 		if err := r.service.Abandon(r.ctx); err != nil {
 			return err
 		}
-		return r.result(fmt.Sprintf("Discarded the pending work of %q. Remote objects were kept.", r.service.Set.Name))
+		return r.result(fmt.Sprintf("Discarded pending %s for %q. Remote objects were kept.", work, r.service.Set.Name))
 	}
 	if err = r.readableCatalog(); err != nil {
 		return err
@@ -707,12 +725,16 @@ func catalog(r *runtime, args []string) error {
 		if err := r.service.RefreshSet(r.ctx); err != nil {
 			return err
 		}
-		return r.result(fmt.Sprintf("Catalog updated for %q.", r.service.Set.Name))
+		return r.result(fmt.Sprintf("Pulled catalog of %q.", r.service.Set.Name))
 	}
 	if err := r.publishState(); err != nil {
 		return err
 	}
-	return r.result(fmt.Sprintf("Catalog synchronized for %q.", r.service.Set.Name))
+	verb := "Pushed"
+	if operation == "reconcile" {
+		verb = "Reconciled"
+	}
+	return r.result(fmt.Sprintf("%s catalog of %q.", verb, r.service.Set.Name))
 
 }
 
@@ -740,4 +762,55 @@ func (r *runtime) locationSummary(locations []model.Location) string {
 		return "-"
 	}
 	return strings.Join(copies, ", ")
+}
+
+// pendingWork names the pending operation, such as "upload of snapshot ID".
+func (r *runtime) pendingWork() (string, error) {
+	if !r.service.Pending() {
+		return "", fmt.Errorf("cli: no pending operation")
+	}
+	kind, snapshot, err := r.service.PendingOperation(r.ctx)
+	if err != nil {
+		return "", err
+	}
+	switch kind {
+	case "run":
+		return "upload of snapshot " + snapshot, nil
+	case "push":
+		return "catalog push", nil
+	case "storage-class":
+		return "storage class change", nil
+	case "move":
+		return "move", nil
+	}
+	return kind, nil
+}
+
+func changedFields(before, after model.Set) ([]string, error) {
+	var a, b map[string]json.RawMessage
+	for _, v := range []struct {
+		set model.Set
+		out *map[string]json.RawMessage
+	}{{before, &a}, {after, &b}} {
+		data, err := json.Marshal(v.set)
+		if err != nil {
+			return nil, err
+		}
+		if err = json.Unmarshal(data, v.out); err != nil {
+			return nil, err
+		}
+	}
+	var fields []string
+	for k, v := range b {
+		if string(a[k]) != string(v) {
+			fields = append(fields, k)
+		}
+	}
+	for k := range a {
+		if _, ok := b[k]; !ok {
+			fields = append(fields, k)
+		}
+	}
+	sort.Strings(fields)
+	return fields, nil
 }

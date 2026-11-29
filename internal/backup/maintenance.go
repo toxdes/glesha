@@ -420,7 +420,7 @@ func (s *Service) copySnapshotTo(ctx context.Context, p repository.Cataloger, v 
 	if err != nil {
 		return err
 	}
-	h, err := cloud.Create(ctx, s.Stores[to], s.payloadKey(v), file, "STANDARD")
+	h, err := cloud.Create(cloud.WithTransferLabel(ctx, "archive"), s.Stores[to], s.payloadKey(v), file, "STANDARD")
 	if err != nil {
 		return err
 	}
