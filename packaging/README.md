@@ -89,8 +89,8 @@ Set these secrets in the `ci-approval` environment:
 Use separate signing environments for local verification. Build with the RPM key and sign
 APT metadata with the APT key. Keep the release workflow as the publication path.
 
-APT and RPM retain older packages in the shared bucket. Switch to GitHub history only after
-verifying the original packages against the live repository indexes and GitHub asset digests.
+APT and RPM serve current packages from the bucket and earlier versions from GitHub Releases.
+Keep the original release assets and package redirects available.
 Test the repositories with `uvx yesb@0.3.2 --env "$APT_ENV" serve apt` and
 `uvx yesb@0.3.2 --env "$RPM_ENV" serve rpm`.
 
