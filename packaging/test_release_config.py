@@ -68,11 +68,11 @@ class ReleaseConfigTests(unittest.TestCase):
             ["deb", "rpm", "archive", "installer_amd64", "installer_arm64", "macos_amd64", "macos_arm64", "windows_amd64"],
         )
 
-    def test_repositories_keep_existing_bucket_history(self):
+    def test_repositories_use_github_history(self):
         for target in ("apt", "rpm"):
             with self.subTest(target=target):
                 repository = self.config["repositories"][target]
-                self.assertEqual(repository, {"from": "bucket", "history": "bucket"})
+                self.assertEqual(repository, {"from": "bucket", "history": "github"})
 
     def test_aur_and_homebrew_repo_channels(self):
         aur = self.config["packages"]["glesha"]["aur"]
