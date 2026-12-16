@@ -68,7 +68,7 @@
 ## Build
 - Use `CGO_ENABLED=0 go build -o build/glesha .`.
 - Use Yesb only after feature completion and release readiness, never for development checks.
-- Release builds use the pinned, unmodified Yesb submodule: `./yesb/build_all.py`.
+- Release builds use the Yesb version pinned in `release.toml` via `uvx yesb@<version>`.
 - Never publish releases, commit, or push without explicit instructions.
 
 ## Testing

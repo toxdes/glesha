@@ -1,6 +1,7 @@
 # Ignore compiled binaries
 build/
 dist/
+/artifacts/
 /glesha
 
 # Ignore local config files

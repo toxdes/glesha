@@ -15,8 +15,6 @@
 !man/**
 !packaging/
 !packaging/**
-!yesb/
-!yesb/package.py
 **/*.env
 **/.env
 **/.env.*

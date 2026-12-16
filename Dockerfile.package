@@ -1,0 +1,8 @@
+FROM scratch AS glesha
+ARG TARGETARCH
+
+COPY linux-${TARGETARCH} /usr/bin/glesha
+COPY LICENSE /usr/share/licenses/glesha/LICENSE
+COPY config-sample.toml /usr/share/doc/glesha/config-sample.toml
+COPY install.txt /usr/share/doc/glesha/install.txt
+COPY man/ /usr/share/man/man1/
