@@ -89,8 +89,8 @@ go test ./...
 go test -race ./...
 ```
 
-Release packages are built with [Yesb](https://github.com/toxdes/yesb): `./yesb/build_all.py`.
-See [release instructions](packaging/README.md) for direct downloads, APT/RPM, AUR and Homebrew.
+Release packages are built with the pinned [Yesb](https://github.com/toxdes/yesb) version in `release.toml`.
+See [release instructions](packaging/README.md) for direct downloads, GitHub releases, APT/RPM, AUR and Homebrew.
 
 ## License
 

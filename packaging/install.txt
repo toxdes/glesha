@@ -8,12 +8,12 @@ program is required to run glesha.
 1. Choose amd64 for x86_64, or arm64 for aarch64 (uname -m).
 2. Verify the archive against its published .sha256 checksum:
 
-   sha256sum -c glesha_VERSION_ARCH.tar.gz.sha256
+   sha256sum -c glesha_VERSION_linux_ARCH.tar.gz.sha256
 
 3. Extract it into a new staging directory:
 
    mkdir glesha-unpacked
-   tar -xzf glesha_VERSION_ARCH.tar.gz -C glesha-unpacked
+   tar -xzf glesha_VERSION_linux_ARCH.tar.gz -C glesha-unpacked
    cd glesha-unpacked
 
 4. Choose one installation prefix. These commands replace an installed glesha
@@ -22,12 +22,12 @@ program is required to run glesha.
    Current user:
      install -d "$HOME/.local/bin" "$HOME/.local/share/man/man1"
      install -m 755 usr/bin/glesha "$HOME/.local/bin/glesha"
-     install -m 644 usr/share/man/man1/glesha*.1 "$HOME/.local/share/man/man1/"
+     install -m 644 usr/share/man/man1/glesha*.1.gz "$HOME/.local/share/man/man1/"
 
    System-wide:
      sudo install -d /usr/local/bin /usr/local/share/man/man1
      sudo install -m 755 usr/bin/glesha /usr/local/bin/glesha
-     sudo install -m 644 usr/share/man/man1/glesha*.1 /usr/local/share/man/man1/
+     sudo install -m 644 usr/share/man/man1/glesha*.1.gz /usr/local/share/man/man1/
 
 5. Ensure your chosen bin directory is in PATH, then run:
 

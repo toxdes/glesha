@@ -1,547 +1,225 @@
+yesb = "0.3.2"
+
 [project]
 id = "glesha"
 name = "glesha"
-description = "Encrypted archives and indexed cloud backups"
 version_file = "version.txt"
 maintainer = "vaib <toxdes@users.noreply.github.com>"
 homepage = "https://github.com/toxdes/glesha"
 repository = "https://github.com/toxdes/glesha"
 license = "MIT"
+license_file = "LICENSE"
 
 [build]
-dockerfile = "Dockerfile"
-context = "."
-output_dir = "dist"
+dockerfile = "Dockerfile.package"
+context = "artifacts"
 platforms = ["linux/amd64", "linux/arm64"]
 
-[package]
-binary = "glesha"
+[packages.glesha]
+stage = "glesha"
+description = "Encrypted archives and indexed cloud backups"
+long_description = """
+Glesha creates encrypted archives and stores them in AWS S3, Backblaze
+B2, and S3-compatible endpoints. It keeps an indexed local catalog for
+browsing snapshots and restoring files."""
 
-[deb]
-helper_image = "docker.io/toxdes/yesb-apt-helper@sha256:ec2452ba31dcec97924f061352ed84626ee890d3b88f33bddf6eb22fe8eb635f"
-architectures = ["amd64", "arm64"]
-section = "utils"
-priority = "optional"
+[packages.glesha.deb]
 
-[rpm]
-helper_image = "docker.io/toxdes/yesb-rpm-helper@sha256:ee8caaff1fd1434b1414e09b5fce00572d3199b622f6ba39f73a3934117e221c"
-release = "1"
+[packages.glesha.rpm]
 
-[[package.deb.assets]]
-source = "LICENSE"
-dest = "/usr/share/doc/glesha/copyright"
-mode = 0o644
+[packages.glesha.archive]
 
-[[package.deb.assets]]
-source = "config-sample.toml"
-dest = "/usr/share/doc/glesha/config-sample.toml"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "LICENSE"
-dest = "/usr/share/licenses/glesha/LICENSE"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "config-sample.toml"
-dest = "/usr/share/doc/glesha/config-sample.toml"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-archive.1"
-dest = "/usr/share/man/man1/glesha-archive.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-browse.1"
-dest = "/usr/share/man/man1/glesha-browse.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-catalog.1"
-dest = "/usr/share/man/man1/glesha-catalog.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-check.1"
-dest = "/usr/share/man/man1/glesha-check.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-configure.1"
-dest = "/usr/share/man/man1/glesha-configure.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-create.1"
-dest = "/usr/share/man/man1/glesha-create.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-decrypt.1"
-dest = "/usr/share/man/man1/glesha-decrypt.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-download.1"
-dest = "/usr/share/man/man1/glesha-download.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-extract.1"
-dest = "/usr/share/man/man1/glesha-extract.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-help.1"
-dest = "/usr/share/man/man1/glesha-help.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-history.1"
-dest = "/usr/share/man/man1/glesha-history.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-import.1"
-dest = "/usr/share/man/man1/glesha-import.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-list.1"
-dest = "/usr/share/man/man1/glesha-list.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-move.1"
-dest = "/usr/share/man/man1/glesha-move.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-restore.1"
-dest = "/usr/share/man/man1/glesha-restore.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-retry.1"
-dest = "/usr/share/man/man1/glesha-retry.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-run.1"
-dest = "/usr/share/man/man1/glesha-run.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-status.1"
-dest = "/usr/share/man/man1/glesha-status.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-storage-class.1"
-dest = "/usr/share/man/man1/glesha-storage-class.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-upload.1"
-dest = "/usr/share/man/man1/glesha-upload.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha-version.1"
-dest = "/usr/share/man/man1/glesha-version.1"
-mode = 0o644
-
-[[package.deb.assets]]
-source = "man/glesha.1"
-dest = "/usr/share/man/man1/glesha.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-archive.1"
-dest = "/usr/share/man/man1/glesha-archive.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-browse.1"
-dest = "/usr/share/man/man1/glesha-browse.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-catalog.1"
-dest = "/usr/share/man/man1/glesha-catalog.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-check.1"
-dest = "/usr/share/man/man1/glesha-check.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-configure.1"
-dest = "/usr/share/man/man1/glesha-configure.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-create.1"
-dest = "/usr/share/man/man1/glesha-create.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-decrypt.1"
-dest = "/usr/share/man/man1/glesha-decrypt.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-download.1"
-dest = "/usr/share/man/man1/glesha-download.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-extract.1"
-dest = "/usr/share/man/man1/glesha-extract.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-help.1"
-dest = "/usr/share/man/man1/glesha-help.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-history.1"
-dest = "/usr/share/man/man1/glesha-history.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-import.1"
-dest = "/usr/share/man/man1/glesha-import.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-list.1"
-dest = "/usr/share/man/man1/glesha-list.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-move.1"
-dest = "/usr/share/man/man1/glesha-move.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-restore.1"
-dest = "/usr/share/man/man1/glesha-restore.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-retry.1"
-dest = "/usr/share/man/man1/glesha-retry.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-run.1"
-dest = "/usr/share/man/man1/glesha-run.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-status.1"
-dest = "/usr/share/man/man1/glesha-status.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-storage-class.1"
-dest = "/usr/share/man/man1/glesha-storage-class.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-upload.1"
-dest = "/usr/share/man/man1/glesha-upload.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha-version.1"
-dest = "/usr/share/man/man1/glesha-version.1"
-mode = 0o644
-
-[[package.rpm.assets]]
-source = "man/glesha.1"
-dest = "/usr/share/man/man1/glesha.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-archive.1"
-dest = "/usr/share/man/man1/glesha-archive.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-browse.1"
-dest = "/usr/share/man/man1/glesha-browse.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-catalog.1"
-dest = "/usr/share/man/man1/glesha-catalog.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-check.1"
-dest = "/usr/share/man/man1/glesha-check.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-configure.1"
-dest = "/usr/share/man/man1/glesha-configure.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-create.1"
-dest = "/usr/share/man/man1/glesha-create.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-decrypt.1"
-dest = "/usr/share/man/man1/glesha-decrypt.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-download.1"
-dest = "/usr/share/man/man1/glesha-download.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-extract.1"
-dest = "/usr/share/man/man1/glesha-extract.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-help.1"
-dest = "/usr/share/man/man1/glesha-help.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-history.1"
-dest = "/usr/share/man/man1/glesha-history.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-import.1"
-dest = "/usr/share/man/man1/glesha-import.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-list.1"
-dest = "/usr/share/man/man1/glesha-list.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-move.1"
-dest = "/usr/share/man/man1/glesha-move.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-restore.1"
-dest = "/usr/share/man/man1/glesha-restore.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-retry.1"
-dest = "/usr/share/man/man1/glesha-retry.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-run.1"
-dest = "/usr/share/man/man1/glesha-run.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-status.1"
-dest = "/usr/share/man/man1/glesha-status.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-storage-class.1"
-dest = "/usr/share/man/man1/glesha-storage-class.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-upload.1"
-dest = "/usr/share/man/man1/glesha-upload.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha-version.1"
-dest = "/usr/share/man/man1/glesha-version.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "man/glesha.1"
-dest = "/usr/share/man/man1/glesha.1"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "packaging/install.txt"
-dest = "/usr/share/doc/glesha/install.txt"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "LICENSE"
-dest = "/usr/share/licenses/glesha/LICENSE"
-mode = 0o644
-
-[[package.archive.assets]]
-source = "config-sample.toml"
-dest = "/usr/share/doc/glesha/config-sample.toml"
-mode = 0o644
-
-[hosting]
-public_base_url = "https://packages.toxdes.com"
-release_prefix = "releases"
-apt_prefix = "apt"
-rpm_prefix = "rpm"
-
-[hosting.apt]
-suite = "stable"
-component = "main"
-origin = "toxdes"
-label = "Toxdes"
-
-[hosting.aur]
-host = "aur.archlinux.org"
-ssh_user = "aur"
+[packages.glesha.aur]
 maintainer = "toxdes <hi@toxdes.com>"
 
-[aur]
-binary_package = "glesha-bin"
-git_package = "glesha-git"
-source_pkgbuild = "PKGBUILD.source"
-git_pkgbuild = "PKGBUILD"
-srcinfo_helper_image = "docker.io/toxdes/yesb-aur-helper@sha256:e0b511b58baf4d1e281b154a50fd15125f886472dc7166a4aa578cb7a40435ea"
+[packages.glesha.aur.source]
+recipe = "PKGBUILD.source"
 
-[homebrew]
+[packages.glesha.aur.git]
+recipe = "PKGBUILD"
+
+[packages.glesha.aur.bin]
+from = "bucket"
+
+[packages.glesha.homebrew]
 tap = "toxdes/tap"
-remote = "git@github.com:toxdes/homebrew-tap.git"
-branch = "main"
+from = "bucket"
 formula = "glesha"
 binary = "bin/glesha"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-archive.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-browse.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-catalog.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-check.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
+source = "share/man/man1/glesha-cleanup.1"
+destination = "man1"
+
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-configure.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-create.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-decrypt.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
+source = "share/man/man1/glesha-delete.1"
+destination = "man1"
+
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-download.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-extract.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-help.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-history.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-import.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-list.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-move.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-restore.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-retry.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-run.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
+source = "share/man/man1/glesha-state.1"
+destination = "man1"
+
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-status.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-storage-class.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
+source = "share/man/man1/glesha-undelete.1"
+destination = "man1"
+
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-upload.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha-version.1"
 destination = "man1"
 
-[[homebrew.assets]]
+[[packages.glesha.homebrew.assets]]
 source = "share/man/man1/glesha.1"
 destination = "man1"
 
-[[homebrew.archives]]
-artifact = "glesha_{version}_macos_amd64.tar.gz"
-architecture = "x86_64"
-url = "https://packages.toxdes.com/releases/glesha_{version}_macos_amd64.tar.gz"
+[packages.glesha.homebrew.archives]
+macos_amd64 = "macos_amd64"
+macos_arm64 = "macos_arm64"
 
-[[homebrew.archives]]
-artifact = "glesha_{version}_macos_arm64.tar.gz"
-architecture = "arm64"
-url = "https://packages.toxdes.com/releases/glesha_{version}_macos_arm64.tar.gz"
+[artifacts.macos_amd64]
+file = "glesha_{version}_macos_amd64.tar.gz"
+source = "artifacts/macos-amd64.tar.gz"
 
-[[release.artifacts]]
-name = "glesha_{version}_amd64.tar.gz"
-platform = "linux"
-architecture = "amd64"
+[artifacts.macos_arm64]
+file = "glesha_{version}_macos_arm64.tar.gz"
+source = "artifacts/macos-arm64.tar.gz"
 
-[[release.artifacts]]
-name = "glesha_{version}_arm64.tar.gz"
-platform = "linux"
-architecture = "arm64"
+[artifacts.windows_amd64]
+file = "glesha_{version}_windows_amd64.zip"
+source = "artifacts/windows-amd64.zip"
 
-[[release.artifacts]]
-name = "glesha_{version}_macos_amd64.tar.gz"
-platform = "macos"
-architecture = "amd64"
+[artifacts.installer_amd64]
+file = "glesha_{version}_amd64.tar.gz"
+source = "artifacts/installer-amd64.tar.gz"
 
-[[release.artifacts]]
-name = "glesha_{version}_macos_arm64.tar.gz"
-platform = "macos"
-architecture = "arm64"
+[artifacts.installer_arm64]
+file = "glesha_{version}_arm64.tar.gz"
+source = "artifacts/installer-arm64.tar.gz"
 
-[[release.artifacts]]
-name = "glesha_{version}_windows_amd64.zip"
-platform = "windows"
-architecture = "amd64"
+[bucket]
+url = "https://packages.toxdes.com"
+origin = "toxdes"
+label = "Toxdes"
+artifacts = [
+    "archive",
+    "installer_amd64",
+    "installer_arm64",
+    "macos_amd64",
+    "macos_arm64",
+    "windows_amd64",
+]
+
+[repositories.apt]
+from = "bucket"
+history = "bucket"
+
+[repositories.rpm]
+from = "bucket"
+history = "bucket"
+
+[github]
+tag = "v{version}"
+artifacts = [
+    "deb",
+    "rpm",
+    "archive",
+    "installer_amd64",
+    "installer_arm64",
+    "macos_amd64",
+    "macos_arm64",
+    "windows_amd64",
+]
+
+[[lint.overrides]]
+tool = "lintian"
+tag = "statically-linked-binary"
+reason = "Glesha is a statically linked Go binary for distribution portability."
+
+[[lint.overrides]]
+tool = "rpmlint"
+tag = "statically-linked-binary"
+reason = "Glesha is a statically linked Go binary for distribution portability."
+
+[[lint.overrides]]
+tool = "rpmlint"
+tag = "position-independent-executable-suggested"
+reason = "Preserve the existing static Go build during migration."
