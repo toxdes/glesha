@@ -1,7 +1,7 @@
 # Releases
 
 Build with the [Yesb](https://github.com/toxdes/yesb) version pinned in `release.toml`:
-`uvx yesb@0.3.2`. Before releasing, update `version.txt` and move `CHANGELOG.md` entries from
+`uvx yesb@0.3.3`. Before releasing, update `version.txt` and move `CHANGELOG.md` entries from
 `Unreleased` under `## VERSION - YYYY-MM-DD`. Keep an empty `Unreleased` section.
 Commit the intended release changes before building so `GIT_SHA` identifies the release revision.
 After publishing assets, rebuild glesha-site to update downloads and release notes.
@@ -15,8 +15,8 @@ docker buildx build --target downloads \
     --build-arg VERSION="$(cat version.txt)" \
     --build-arg GIT_SHA="$(git rev-parse --short=8 HEAD)" \
     --output type=local,dest=artifacts .
-uvx yesb@0.3.2 build
-uvx yesb@0.3.2 lint
+uvx yesb@0.3.3 build
+uvx yesb@0.3.3 lint
 python3 -m unittest discover -s packaging -p 'test_*.py'
 python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 ```
@@ -91,8 +91,8 @@ APT metadata with the APT key. Keep the release workflow as the publication path
 
 APT and RPM serve current packages from the bucket and earlier versions from GitHub Releases.
 Keep the original release assets and package redirects available.
-Test the repositories with `uvx yesb@0.3.2 --env "$APT_ENV" serve apt` and
-`uvx yesb@0.3.2 --env "$RPM_ENV" serve rpm`.
+Test the repositories with `uvx yesb@0.3.3 --env "$APT_ENV" serve apt` and
+`uvx yesb@0.3.3 --env "$RPM_ENV" serve rpm`.
 
 Homebrew publishes the `glesha` formula to `toxdes/homebrew-tap`:
 

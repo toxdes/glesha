@@ -83,9 +83,9 @@ jobs:
       - name: Check unsigned packages and archives locally
         if: github.event_name == 'workflow_dispatch'
         run: |
-          uvx yesb@0.3.2 check
-          uvx yesb@0.3.2 build
-          uvx yesb@0.3.2 lint
+          uvx yesb@0.3.3 check
+          uvx yesb@0.3.3 build
+          uvx yesb@0.3.3 lint
           (cd dist && sha256sum --check --strict SHA256SUMS)
 
       - name: Upload build artifacts
@@ -139,7 +139,7 @@ jobs:
           chmod 644 LICENSE config-sample.toml install.txt
 
       - name: Check release configuration
-        run: uvx yesb@0.3.2 check
+        run: uvx yesb@0.3.3 check
 
       - name: Build and sign packages
         env:
@@ -158,10 +158,10 @@ jobs:
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           unset GPG_PRIVATE_KEY
 
-          uvx yesb@0.3.2 build
+          uvx yesb@0.3.3 build
 
           unset GPG_PASSPHRASE
-          uvx yesb@0.3.2 lint
+          uvx yesb@0.3.3 lint
 
       - name: Verify release checksums
         working-directory: dist
@@ -170,7 +170,7 @@ jobs:
       - name: Publish GitHub release assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: uvx yesb@0.3.2 publish github
+        run: uvx yesb@0.3.3 publish github
 
       - name: Publish downloads
         env:
@@ -178,7 +178,7 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_ENDPOINT_URL: ${{ secrets.AWS_ENDPOINT_URL }}
           AWS_BUCKET: ${{ secrets.AWS_BUCKET }}
-        run: uvx yesb@0.3.2 publish bucket
+        run: uvx yesb@0.3.3 publish bucket
 
       - name: Publish APT repository
         env:
@@ -203,7 +203,7 @@ jobs:
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           unset GPG_PRIVATE_KEY
 
-          uvx yesb@0.3.2 publish apt
+          uvx yesb@0.3.3 publish apt
 
       - name: Publish RPM repository
         env:
@@ -228,7 +228,7 @@ jobs:
           printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
           unset GPG_PRIVATE_KEY
 
-          uvx yesb@0.3.2 publish rpm
+          uvx yesb@0.3.3 publish rpm
 
       - name: Publish AUR packages
         env:
@@ -267,7 +267,7 @@ jobs:
           git config --global user.signingkey "${GIT_GPG_KEY_ID}!"
           git config --global commit.gpgsign true
           umask 022
-          uvx yesb@0.3.2 publish "$TARGET"
+          uvx yesb@0.3.3 publish "$TARGET"
 
       - name: Publish Homebrew formula
         env:

@@ -21,7 +21,7 @@ class ReleaseConfigTests(unittest.TestCase):
         self.config = tomllib.loads((ROOT / "release.toml").read_text())
 
     def test_pins_yesb_and_package_root_stage(self):
-        self.assertEqual(self.config["yesb"], "0.3.2")
+        self.assertEqual(self.config["yesb"], "0.3.3")
         project = self.config["project"]
         self.assertEqual(project["id"], "glesha")
         self.assertEqual(project["version_file"], "version.txt")
